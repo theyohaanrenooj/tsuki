@@ -19,7 +19,7 @@ class Entity:
         if img:
             self.img = img
         else:
-            tsuki_img = load_texture(path="tsuki/no.png", scale=0.5)
+            tsuki_img = load_texture(path="tsuki/no.png", scale=1)
             self.img = tsuki_img
 
         # variables
@@ -29,10 +29,6 @@ class Entity:
 
         # conditional values
         self.hidden: bool = False
-
-        # render parameters
-        self.bloom: bool = False
-        self.bloom_strength: float = 5
 
          # adds entity to main entity group for rendering
         try:
