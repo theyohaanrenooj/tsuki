@@ -5,7 +5,7 @@ class Camera:
     def __init__(self) -> None:
         self.scroll = [0,0] # scroll acts like an offset
         self.smoothing = 0.2
-        self.plane = pygame.Rect(0,0,win_size[0]+100,win_size[1]+100)
+        self.plane = pygame.Rect(0,0,(win_size[0]+100),(win_size[1]+100))
 
     def follow(self, entity) -> None:
         # target

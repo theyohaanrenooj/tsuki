@@ -1,104 +1,108 @@
 import os
-
-# Set the environment variable to hide the support prompt
-os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = '1'
-
-# global imports
-import pygame, sys, importlib
-
+import sys
 import numpy as np
-from pygame.locals import *
 from OpenGL.GL import *
-from OpenGL.GLU import *
 
+os.environ["PYGAME_HIDE_SUPPORT_PROMPT"] = "1"
 
-# local imports
+import pygame
+from pygame.locals import *
+
+# Import modules in dependency order
 from .consts import *
-from .image import *
-from .entity import *
-from .camera import *
-from .group import *
 from .animator import *
+from .camera import *
+from .image import *
+from .group import *
+from .entity import *
+from .renderer import BatchRenderer
 
-# core component
-# initialize engine stuff
-pygame.init()
+# default camera
 camera = Camera()
-if debug:
-    print("camera loaded!")
 
-class Tsuki():
+class Tsuki:
+
     def __init__(self):
-        # pygame init
-        self.pygame_init()
 
-        # gl functions init
+        self.pygame_init()
         self.gl_init()
 
-        # initial init
+        # Create renderer after OpenGL context exists
+        self.renderer = BatchRenderer(
+            width=win_size[0],
+            height=win_size[1]
+        )
+
+        # Import game only after renderer and GL context exist
+        import importlib
         self.game = importlib.import_module("game")
+
         self.update_func = getattr(self.game, "update", None)
         self.events_func = getattr(self.game, "events", None)
-        if debug:
-            print("initialized game!")
 
-        # rendering init
-        self.render_init()
-
-        # main loop
         self.loop()
 
     def pygame_init(self):
 
-        # window init
-        self.win = pygame.display.set_mode(win_size,pygame.OPENGL | pygame.DOUBLEBUF)
+        pygame.init()
+
+        pygame.display.gl_set_attribute(
+            pygame.GL_CONTEXT_MAJOR_VERSION, 3
+        )
+        pygame.display.gl_set_attribute(
+            pygame.GL_CONTEXT_MINOR_VERSION, 3
+        )
+        pygame.display.gl_set_attribute(
+            pygame.GL_CONTEXT_PROFILE_MASK,
+            pygame.GL_CONTEXT_PROFILE_CORE
+        )
+
+        self.win = pygame.display.set_mode(
+            win_size,
+            pygame.OPENGL | pygame.DOUBLEBUF
+        )
+
         pygame.display.set_caption(win_title)
         self.cl = pygame.time.Clock()
-        if debug:
-            print("Initialized Pygame!")
 
     def gl_init(self):
-        glEnable(GL_TEXTURE_2D)
-        glEnable(GL_BLEND) # transparency enabled
+
+        glViewport(0, 0, win_size[0], win_size[1])
+        glEnable(GL_BLEND)
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA)
-        if debug:
-            print("Initialized gl settings!")
-
-    def render_init(self):
-        # Setup projection (simple 2D)
-        glMatrixMode(GL_PROJECTION)
-        glLoadIdentity()
-        gluOrtho2D(0, win_size[0], 0, win_size[1])
-
-        glMatrixMode(GL_MODELVIEW)
-        glLoadIdentity()
-        if debug:
-            print("initialized window projections!")
+        glClearColor(0.08, 0.08, 0.10, 1.0)
 
     def loop(self):
-        while True:
-            # delta time
-            dt = self.cl.tick(frame_rate) / 1000
 
-            # clearing window
+        # sorting groups before runtime
+        sorted_groups = sorted(
+            groups.items(),
+            key=lambda item: item[1].y
+        )
+
+        while True:
+
+            # dt calculation
+            dt = self.cl.tick(frame_rate) / 1000.0
+            #print(f"FPS: {self.cl.get_fps():.1f}")
+
             glClear(GL_COLOR_BUFFER_BIT)
 
             # events
             for event in pygame.event.get():
-                # events
                 if self.events_func:
                     self.events_func(event)
 
-                if event.type == pygame.QUIT:
+                if event.type == QUIT:
+                    pygame.quit()
                     sys.exit()
 
-            # update method
+            # updating
             if self.update_func:
                 self.update_func(dt)
 
-            # draw groups
-            sorted_groups = sorted(groups.items(), key=lambda item: item[1].y)
-            for name,group in sorted_groups:
-                group.draw(camera=camera)
+            # rendering
+            for name, group in sorted_groups:
+                group.draw(renderer=self.renderer, camera=camera)
 
             pygame.display.flip()

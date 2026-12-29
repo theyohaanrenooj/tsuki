@@ -3,7 +3,7 @@ class Animation:
         self.frames = frames
         self.delay = delay
 
-class AnimationManager():
+class AnimationManager:
     def __init__(self,entity):
         #entity being managed
         self.entity = entity
@@ -11,6 +11,7 @@ class AnimationManager():
         # parameters
         self.animations = {}
         self.current_animation = None
+        self.last_animation = "pfft"
         self.current_frame = 0
         self.delay = 0
 
@@ -20,9 +21,11 @@ class AnimationManager():
 
     def load_animation(self,name):
         # loads in animation data and changes entity info
-        self.current_animation = self.animations[name]
-        self.current_frame = 0
-        self.delay = self.current_animation.delay
+        if self.last_animation != name:
+            self.current_animation = self.animations[name]
+            self.current_frame = 0
+            self.delay = self.current_animation.delay
+            self.last_animation = name
 
     def update(self):
         # updates each frame and sets frame to entity img

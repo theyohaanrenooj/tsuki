@@ -1,0 +1,243 @@
+
+import numpy as np
+import ctypes
+
+from OpenGL.GL import *
+
+
+VERTEX_SHADER = """
+#version 330 core
+
+layout (location = 0) in vec2 aPos;
+layout (location = 1) in vec2 aTexCoord;
+layout (location = 2) in float aAlpha;
+
+out vec2 TexCoord;
+out float Alpha;
+
+uniform mat4 projection;
+
+void main()
+{
+    gl_Position = projection * vec4(aPos, 0.0, 1.0);
+    TexCoord = aTexCoord;
+    Alpha = aAlpha;
+}
+"""
+
+FRAGMENT_SHADER = """
+#version 330 core
+
+in vec2 TexCoord;
+in float Alpha;
+
+out vec4 FragColor;
+
+uniform sampler2D spriteTexture;
+
+void main()
+{
+    vec4 texColor = texture(spriteTexture, TexCoord);
+    FragColor = vec4(texColor.rgb, texColor.a * Alpha);
+}
+"""
+
+
+def compile_shader(source, shader_type):
+    shader = glCreateShader(shader_type)
+    glShaderSource(shader, source)
+    glCompileShader(shader)
+
+    if not glGetShaderiv(shader, GL_COMPILE_STATUS):
+        error = glGetShaderInfoLog(shader).decode()
+        raise RuntimeError(f"Shader compilation failed:\n{error}")
+
+    return shader
+
+
+def create_shader_program():
+    vertex = compile_shader(VERTEX_SHADER, GL_VERTEX_SHADER)
+    fragment = compile_shader(FRAGMENT_SHADER, GL_FRAGMENT_SHADER)
+
+    program = glCreateProgram()
+    glAttachShader(program, vertex)
+    glAttachShader(program, fragment)
+    glLinkProgram(program)
+
+    if not glGetProgramiv(program, GL_LINK_STATUS):
+        error = glGetProgramInfoLog(program).decode()
+        raise RuntimeError(f"Shader linking failed:\n{error}")
+
+    glDeleteShader(vertex)
+    glDeleteShader(fragment)
+
+    return program
+
+
+class BatchRenderer:
+
+    def __init__(self, width, height, max_sprites=100000):
+
+        self.max_sprites = max_sprites
+        self.vertices = []
+        self.current_texture = None
+
+        # Projection: pixel coordinates -> OpenGL clip coordinates.
+        # Origin is bottom-left, matching your old gluOrtho2D setup.
+        self.projection = np.array([
+            [2.0 / width, 0, 0, -1],
+            [0, 2.0 / height, 0, -1],
+            [0, 0, -1, 0],
+            [0, 0, 0, 1]
+        ], dtype=np.float32)
+
+        self.shader = create_shader_program()
+
+        self.projection_loc = glGetUniformLocation(
+            self.shader, "projection"
+        )
+        self.texture_loc = glGetUniformLocation(
+            self.shader, "spriteTexture"
+        )
+
+        # Create VAO, VBO and EBO
+        self.vao = glGenVertexArrays(1)
+        self.vbo = glGenBuffers(1)
+        self.ebo = glGenBuffers(1)
+
+        glBindVertexArray(self.vao)
+
+        # Allocate vertex buffer
+        glBindBuffer(GL_ARRAY_BUFFER, self.vbo)
+        glBufferData(
+            GL_ARRAY_BUFFER,
+            max_sprites * 4 * 5 * 4,
+            None,
+            GL_DYNAMIC_DRAW
+        )
+
+        # Each sprite has 4 vertices and 6 indices
+        indices = []
+
+        for i in range(max_sprites):
+            offset = i * 4
+            indices.extend([
+                offset, offset + 1, offset + 2,
+                offset + 2, offset + 3, offset
+            ])
+
+        indices = np.array(indices, dtype=np.uint32)
+
+        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, self.ebo)
+        glBufferData(
+            GL_ELEMENT_ARRAY_BUFFER,
+            indices.nbytes,
+            indices,
+            GL_STATIC_DRAW
+        )
+
+        # Vertex layout:
+        # x, y, u, v, alpha
+        stride = 5 * 4
+
+        glEnableVertexAttribArray(0)
+        glVertexAttribPointer(
+            0, 2, GL_FLOAT, GL_FALSE, stride, ctypes.c_void_p(0)
+        )
+
+        glEnableVertexAttribArray(1)
+        glVertexAttribPointer(
+            1, 2, GL_FLOAT, GL_FALSE, stride, ctypes.c_void_p(8)
+        )
+
+        glEnableVertexAttribArray(2)
+        glVertexAttribPointer(
+            2, 1, GL_FLOAT, GL_FALSE, stride, ctypes.c_void_p(16)
+        )
+
+        glBindVertexArray(0)
+
+    def begin(self):
+        self.vertices = []
+        self.current_texture = None
+
+    def submit(self, texture, x, y, width, height, scroll=(0, 0), alpha=1.0):
+
+        # Flush when the texture changes, preserving sprite order.
+        if (
+            self.current_texture is not None
+            and self.current_texture != texture.data
+        ):
+            self.flush()
+
+        self.current_texture = texture.data
+
+        x -= scroll[0]
+        y -= scroll[1]
+
+        # Apply render scale to sprite dimensions.
+        from .consts import render_scale
+
+        width *= render_scale
+        height *= render_scale
+
+        # Bottom-left, bottom-right, top-right, top-left
+        self.vertices.extend([
+            x,          y,          0.0, 0.0, alpha,
+            x + width,  y,          1.0, 0.0, alpha,
+            x + width,  y + height, 1.0, 1.0, alpha,
+            x,          y + height, 0.0, 1.0, alpha
+        ])
+
+        # Flush if the batch is full.
+        if len(self.vertices) >= self.max_sprites * 4 * 5:
+            self.flush()
+
+    def flush(self):
+
+        if not self.vertices:
+            return
+
+        vertex_data = np.array(self.vertices, dtype=np.float32)
+
+        glUseProgram(self.shader)
+
+        # Upload projection matrix
+        glUniformMatrix4fv(
+            self.projection_loc,
+            1,
+            GL_TRUE,
+            self.projection
+        )
+
+        glUniform1i(self.texture_loc, 0)
+
+        glActiveTexture(GL_TEXTURE0)
+        glBindTexture(GL_TEXTURE_2D, self.current_texture)
+
+        glBindVertexArray(self.vao)
+
+        glBindBuffer(GL_ARRAY_BUFFER, self.vbo)
+        glBufferSubData(
+            GL_ARRAY_BUFFER,
+            0,
+            vertex_data.nbytes,
+            vertex_data
+        )
+
+        sprite_count = len(self.vertices) // 20
+
+        glDrawElements(
+            GL_TRIANGLES,
+            sprite_count * 6,
+            GL_UNSIGNED_INT,
+            None
+        )
+
+        glBindVertexArray(0)
+
+        self.vertices = []
+        self.current_texture = None
+
+    def end(self):
+        self.flush()

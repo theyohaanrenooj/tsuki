@@ -1,54 +1,61 @@
-import pygame, sys
-from pygame.locals import *
-from OpenGL.GL import *
-from OpenGL.GLU import *
+import pygame
 
 from .image import load_texture
-from .consts import debug
-from .group import *
-
-# def texture
+from .group import groups
 
 
-# entity
 class Entity:
-    def __init__(self, name="tsuki", img=None, pos=(0,0), group="main") -> None:
-        # default values
-        self.name = name # name
+    def __init__(self, name="tsuki", img=None, pos=(0, 0), group="main"):
+        self.name = name
+        self.group = group
 
+        # image
         if img:
             self.img = img
         else:
-            tsuki_img = load_texture(path="tsuki/no.png", scale=1)
-            self.img = tsuki_img
+            self.img = load_texture("tsuki/no.png", scale=1)
 
-        # variables
-        self.pos: list[int] = list(pos)
-        self.width: int = self.img.width
-        self.height: int = self.img.height
+        # dimensions and coords
+        self.pos = list(pos)
+        self.width = self.img.width
+        self.height = self.img.height
 
-        # conditional values
-        self.hidden: bool = False
+        # rendering parameters
+        self.hidden = False
 
-         # adds entity to main entity group for rendering
+        # creating entity
         try:
             groups[group].add_entity(self)
         except KeyError:
-            print(f"Group {group}: doesnt exist")
+            print(f"Group '{group}' doesn't exist")
+            print(f"Didnt create entity: {name}")
+            del self
 
-        # debug
-        if debug:
-            print(f"Entity: '{self.name}' loaded successfully!")
-
-    def get_pos(self) -> list[int]:
+    def get_pos(self):
         return self.pos
 
-    def hide(self) -> None:
-        self.hidden = True
+    def get_rect(self):
+        return pygame.Rect(
+            self.pos[0],
+            self.pos[1],
+            self.width,
+            self.height
+        )
 
-    def show(self) -> None:
-        self.hiddne = False
-
-    def update_dimensions(self) -> None:
+    def update_dimensions(self):
         self.width = self.img.width
         self.height = self.img.height
+
+    def collide(self, entity):
+        return self.get_rect().colliderect(entity.get_rect())
+
+
+    def hide(self):
+        self.hidden = True
+
+    def show(self):
+        self.hidden = False
+
+    def kill(self):
+        groups[self.group].remove_entity(self)
+        del self
