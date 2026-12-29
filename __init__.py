@@ -24,7 +24,9 @@ scene_manager = SceneManager()
 
 
 class Tsuki:
+    """Main engine class"""
     def __init__(self, start_scene=None):
+
         self.pygame_init()
         self.gl_init()
 
@@ -39,6 +41,7 @@ class Tsuki:
         self.loop()
 
     def pygame_init(self):
+        """pygame initializing for windows and image loading"""
         pygame.init()
 
         pygame.display.gl_set_attribute(
@@ -61,12 +64,14 @@ class Tsuki:
         self.cl = pygame.time.Clock()
 
     def gl_init(self):
+        """opengl for rendering"""
         glViewport(0, 0, win_size[0], win_size[1])
         glEnable(GL_BLEND)
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA)
         glClearColor(0.08, 0.08, 0.10, 1.0)
 
     def loop(self):
+        """main engine loop"""
         while True:
             dt = self.cl.tick(frame_rate) / 1000.0
             glClear(GL_COLOR_BUFFER_BIT)
@@ -82,7 +87,7 @@ class Tsuki:
             if scene_manager.current_scene:
                 scene_manager.current_scene.update(dt)
 
-                for name, group in scene_manager.current_scene.groups.items():
+                for group in scene_manager.current_scene.groups.values():
                     group.update(
                         renderer=self.renderer,
                         camera=scene_manager.current_scene.camera

@@ -44,6 +44,7 @@ void main()
 
 
 def compile_shader(source, shader_type):
+    """ignore this even im confused"""
     shader = glCreateShader(shader_type)
     glShaderSource(shader, source)
     glCompileShader(shader)
@@ -56,6 +57,7 @@ def compile_shader(source, shader_type):
 
 
 def create_shader_program():
+    """again confusing"""
     vertex = compile_shader(VERTEX_SHADER, GL_VERTEX_SHADER)
     fragment = compile_shader(FRAGMENT_SHADER, GL_FRAGMENT_SHADER)
 
@@ -75,7 +77,7 @@ def create_shader_program():
 
 
 class BatchRenderer:
-
+    """for rendering entities with minimal render calls, (bery fast)"""
     def __init__(self, width, height, max_sprites=100000):
 
         self.max_sprites = max_sprites
@@ -158,10 +160,12 @@ class BatchRenderer:
         glBindVertexArray(0)
 
     def begin(self):
+        """ starts the renderer """
         self.vertices = []
         self.current_texture = None
 
     def submit(self, texture, x, y, width, height, scroll=(0, 0), alpha=1.0):
+        """ submit a texture for rendering"""
 
         # Flush when the texture changes, preserving sprite order.
         if (
@@ -194,7 +198,7 @@ class BatchRenderer:
             self.flush()
 
     def flush(self):
-
+        """ stops rendering ops """
         if not self.vertices:
             return
 
@@ -240,4 +244,5 @@ class BatchRenderer:
         self.current_texture = None
 
     def end(self):
+        """ stop the renderer"""
         self.flush()

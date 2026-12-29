@@ -1,9 +1,11 @@
 class Animation:
+    """Animation object class"""
     def __init__(self,frames,delay):
         self.frames = frames
         self.delay = delay
 
 class AnimationManager:
+    """Manages animations for a specific entity"""
     def __init__(self,entity):
         #entity being managed
         self.entity = entity
@@ -16,6 +18,7 @@ class AnimationManager:
         self.delay = 0
 
     def add_animation(self,name,frames,delay=10):
+        """adds a new animation to animation manager"""
         # adds animation to index
         self.animations[name] = Animation(frames,delay)
 

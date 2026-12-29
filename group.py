@@ -3,6 +3,7 @@ import pygame
 from tsuki.consts import win_size
 
 class Group:
+    """Entity Grouping, used for rendering in groups"""
     def __init__(self, name="tsuki",groups=None):
         self.entities = []
         self.disabled = False
@@ -11,12 +12,15 @@ class Group:
             groups[name] = self
 
     def add_entity(self, entity):
+        """add an entity to the group"""
         self.entities.append(entity)
 
     def remove_entity(self, entity):
+        """remove an entity from the group"""
         self.entities.remove(entity)
 
     def update(self, renderer, camera):
+        """update and render the entities in the group, checks camera culling, entity death"""
         # check if group disabled
         if self.disabled:
             return
@@ -75,10 +79,13 @@ class Group:
             self.remove_entity(entity)
 
     def disable(self):
+        """disable group to not be used"""
         self.disabled = True
 
     def enable(self):
+        """enable group to be used"""
         self.disabled = False
 
     def get_entities(self):
+        """get all the entities in the group"""
         return self.entities

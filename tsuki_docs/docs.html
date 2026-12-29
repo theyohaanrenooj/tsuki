@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Tsuki Documentation</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    background: #111318;
+    color: #e4e4e7;
+    font-family: Arial, sans-serif;
+    display: flex;
+}
+
+/* SIDEBAR */
+
+aside {
+    width: 240px;
+    height: 100vh;
+    position: fixed;
+    overflow-y: auto;
+    padding: 25px;
+    background: #191b22;
+    border-right: 1px solid #30323b;
+}
+
+aside h2 {
+    color: #c4b5fd;
+    margin-bottom: 5px;
+}
+
+aside p {
+    color: #9ca3af;
+    font-size: 13px;
+}
+
+aside input {
+    width: 100%;
+    padding: 10px;
+    margin: 15px 0;
+    background: #252833;
+    border: 1px solid #383b46;
+    border-radius: 6px;
+    color: white;
+    outline: none;
+}
+
+aside input:focus {
+    border-color: #a78bfa;
+}
+
+nav {
+    margin-top: 25px;
+}
+
+nav h3 {
+    color: #71717a;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+nav a {
+    display: block;
+    color: #a1a1aa;
+    text-decoration: none;
+    padding: 9px;
+    border-radius: 5px;
+    font-size: 14px;
+}
+
+nav a:hover {
+    background: #252833;
+    color: #c4b5fd;
+}
+
+/* MAIN CONTENT */
+
+main {
+    margin-left: 240px;
+    padding: 40px;
+    width: 100%;
+    max-width: 1100px;
+}
+
+.module {
+    margin-bottom: 60px;
+    scroll-margin-top: 30px;
+}
+
+h1 {
+    color: #c4b5fd;
+    border-bottom: 1px solid #343642;
+    padding-bottom: 12px;
+}
+
+h2 {
+    color: #a5b4fc;
+}
+
+h3 {
+    color: #e9d5ff;
+    font-size: 16px;
+}
+
+h3 span {
+    color: #9ca3af;
+    font-weight: normal;
+}
+
+.item {
+    padding: 15px 20px;
+    margin: 15px 0;
+    background: #191b22;
+    border: 1px solid #30323b;
+    border-radius: 8px;
+}
+
+.item p {
+    color: #a1a1aa;
+    white-space: pre-wrap;
+    line-height: 1.6;
+}
+
+code {
+    display: inline-block;
+    padding: 10px 14px;
+    background: #252833;
+    color: #c4b5fd;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+</style>
+</head>
+
+<body>
+
+<aside>
+    <h2>Tsuki</h2>
+    <p>Engine Documentation</p>
+
+    <input
+        type="text"
+        id="search"
+        placeholder="Search documentation..."
+    >
+
+    <nav>
+        <h3>Modules</h3>
+        
+        <a href="#animator">animator</a>
+        
+        <a href="#camera">camera</a>
+        
+        <a href="#consts">consts</a>
+        
+        <a href="#entity">entity</a>
+        
+        <a href="#group">group</a>
+        
+        <a href="#image">image</a>
+        
+        <a href="#renderer">renderer</a>
+        
+        <a href="#scene">scene</a>
+        
+    </nav>
+</aside>
+
+<main>
+    
+    <section class="module" id="animator">
+        <h1>animator</h1>
+        
+    <div class="item">
+        <h2>Animation</h2>
+
+        <p>Animation object class</p>
+
+        <h3>Constructor</h3>
+
+        <code>
+            Animation(self, frames, delay)
+        </code>
+
+        <h3>Methods</h3>
+
+        
+    </div>
+    
+    <div class="item">
+        <h2>AnimationManager</h2>
+
+        <p>Manages animations for a specific entity</p>
+
+        <h3>Constructor</h3>
+
+        <code>
+            AnimationManager(self, entity)
+        </code>
+
+        <h3>Methods</h3>
+
+        
+    <div class="item">
+        <h3>
+            add_animation
+            <span>(self, name, frames, delay=10)</span>
+        </h3>
+        <p>adds a new animation to animation manager</p>
+    </div>
+    
+    <div class="item">
+        <h3>
+            load_animation
+            <span>(self, name)</span>
+        </h3>
+        <p>No documentation available.</p>
+    </div>
+    
+    <div class="item">
+        <h3>
+            update
+            <span>(self)</span>
+        </h3>
+        <p>No documentation available.</p>
+    </div>
+    
+    </div>
+    
+    </section>
+    
+    <section class="module" id="camera">
+        <h1>camera</h1>
+        
+    <div class="item">
+        <h2>Camera</h2>
+
+        <p>Camera class for cameras yes</p>
+
+        <h3>Constructor</h3>
+
+        <code>
+            Camera(self)
+        </code>
+
+        <h3>Methods</h3>
+
+        
+    <div class="item">
+        <h3>
+            follow
+            <span>(self, entity)</span>
+        </h3>
+        <p>follow an entity</p>
+    </div>
+    
+    <div class="item">
+        <h3>
+            set_pos
+            <span>(self, pos=(0, 0))</span>
+        </h3>
+        <p>set camera position</p>
+    </div>
+    
+    </div>
+    
+    </section>
+    
+    <section class="module" id="consts">
+        <h1>consts</h1>
+        
+    </section>
+    
+    <section class="module" id="entity">
+        <h1>entity</h1>
+        
+    <div class="item">
+        <h2>Entity</h2>
+
+        <p>Entity class for everything in game</p>
+
+        <h3>Constructor</h3>
+
+        <code>
+            Entity(self, name=&#x27;tsuki&#x27;, img=None, pos=(0, 0), group=None)
+        </code>
+
+        <h3>Methods</h3>
+
+        
+    <div class="item">
+        <h3>
+            get_pos
+            <span>(self)</span>
+        </h3>
+        <p>get entity position</p>
+    </div>
+    
+    <div class="item">
+        <h3>
+            get_rect
+            <span>(self)</span>
+        </h3>
+        <p>get entity collider</p>
+    </div>
+    
+    <div class="item">
+        <h3>
+            update_dimensions
+            <span>(self)</span>
+        </h3>
+        <p>updates the dimensions of the entity, make it chonky heheheh</p>
+    </div>
+    
+    <div class="item">
+        <h3>
+            collide
+            <span>(self, entity)</span>
+        </h3>
+        <p>checks basic AABB collision between two entities</p>
+    </div>
+    
+    <div class="item">
+        <h3>
+            hide
+            <span>(self)</span>
+        </h3>
+        <p>hide</p>
+    </div>
+    
+    <div class="item">
+        <h3>
+            show
+            <span>(self)</span>
+        </h3>
+        <p>show yourself</p>
+    </div>
+    
+    <div class="item">
+        <h3>
+            kill
+            <span>(self)</span>
+        </h3>
+        <p>kill the entity off</p>
+    </div>
+    
+    </div>
+    
+    </section>
+    
+    <section class="module" id="group">
+        <h1>group</h1>
+        
+    <div class="item">
+        <h2>Group</h2>
+
+        <p>Entity Grouping, used for rendering in groups</p>
+
+        <h3>Constructor</h3>
+
+        <code>
+            Group(self, name=&#x27;tsuki&#x27;, groups=None)
+        </code>
+
+        <h3>Methods</h3>
+
+        
+    <div class="item">
+        <h3>
+            add_entity
+            <span>(self, entity)</span>
+        </h3>
+        <p>add an entity to the group</p>
+    </div>
+    
+    <div class="item">
+        <h3>
+            remove_entity
+            <span>(self, entity)</span>
+        </h3>
+        <p>remove an entity from the group</p>
+    </div>
+    
+    <div class="item">
+        <h3>
+            update
+            <span>(self, renderer, camera)</span>
+        </h3>
+        <p>update and render the entities in the group, checks camera culling, entity death</p>
+    </div>
+    
+    <div class="item">
+        <h3>
+            disable
+            <span>(self)</span>
+        </h3>
+        <p>disable group to not be used</p>
+    </div>
+    
+    <div class="item">
+        <h3>
+            enable
+            <span>(self)</span>
+        </h3>
+        <p>enable group to be used</p>
+    </div>
+    
+    <div class="item">
+        <h3>
+            get_entities
+            <span>(self)</span>
+        </h3>
+        <p>get all the entities in the group</p>
+    </div>
+    
+    </div>
+    
+    </section>
+    
+    <section class="module" id="image">
+        <h1>image</h1>
+        
+    <div class="item">
+        <h2>Texture</h2>
+
+        <p>Creates a texture to be rendered</p>
+
+        <h3>Constructor</h3>
+
+        <code>
+            Texture(self, tex_data, size)
+        </code>
+
+        <h3>Methods</h3>
+
+        
+    <div class="item">
+        <h3>
+            get_width
+            <span>(self)</span>
+        </h3>
+        <p>get width of the texture</p>
+    </div>
+    
+    <div class="item">
+        <h3>
+            get_height
+            <span>(self)</span>
+        </h3>
+        <p>get height of the texture</p>
+    </div>
+    
+    </div>
+    
+    <div class="item">
+        <h3>
+            load_texture
+            <span>(path: str, scale=1, flip_h=False, flip_v=False)</span>
+        </h3>
+        <p>load texture from image</p>
+    </div>
+    
+    <div class="item">
+        <h3>
+            load_texture_frames
+            <span>(path: str, scale=1, flip_h=False, flip_v=False)</span>
+        </h3>
+        <p>load a list of textures from image, for animations</p>
+    </div>
+    
+    </section>
+    
+    <section class="module" id="renderer">
+        <h1>renderer</h1>
+        
+    <div class="item">
+        <h2>BatchRenderer</h2>
+
+        <p>for rendering entities with minimal render calls, (bery fast)</p>
+
+        <h3>Constructor</h3>
+
+        <code>
+            BatchRenderer(self, width, height, max_sprites=100000)
+        </code>
+
+        <h3>Methods</h3>
+
+        
+    <div class="item">
+        <h3>
+            begin
+            <span>(self)</span>
+        </h3>
+        <p>starts the renderer </p>
+    </div>
+    
+    <div class="item">
+        <h3>
+            submit
+            <span>(self, texture, x, y, width, height, scroll=(0, 0), alpha=1.0)</span>
+        </h3>
+        <p>submit a texture for rendering</p>
+    </div>
+    
+    <div class="item">
+        <h3>
+            flush
+            <span>(self)</span>
+        </h3>
+        <p>stops rendering ops </p>
+    </div>
+    
+    <div class="item">
+        <h3>
+            end
+            <span>(self)</span>
+        </h3>
+        <p>stop the renderer</p>
+    </div>
+    
+    </div>
+    
+    <div class="item">
+        <h3>
+            compile_shader
+            <span>(source, shader_type)</span>
+        </h3>
+        <p>ignore this even im confused</p>
+    </div>
+    
+    <div class="item">
+        <h3>
+            create_shader_program
+            <span>()</span>
+        </h3>
+        <p>again confusing</p>
+    </div>
+    
+    </section>
+    
+    <section class="module" id="scene">
+        <h1>scene</h1>
+        
+    <div class="item">
+        <h2>SceneManager</h2>
+
+        <p>Manage all scenes of a game, accessible as &quot;tsuki.scene_manager&quot; by default</p>
+
+        <h3>Constructor</h3>
+
+        <code>
+            SceneManager(self)
+        </code>
+
+        <h3>Methods</h3>
+
+        
+    <div class="item">
+        <h3>
+            change_scene
+            <span>(self, scene)</span>
+        </h3>
+        <p>change to a different scene</p>
+    </div>
+    
+    </div>
+    
+    <div class="item">
+        <h2>Scene</h2>
+
+        <p>The scene object that the scene manager, manages</p>
+
+        <h3>Constructor</h3>
+
+        <code>
+            Scene(self)
+        </code>
+
+        <h3>Methods</h3>
+
+        
+    <div class="item">
+        <h3>
+            update
+            <span>(self, dt)</span>
+        </h3>
+        <p>update </p>
+    </div>
+    
+    <div class="item">
+        <h3>
+            events
+            <span>(self, event)</span>
+        </h3>
+        <p>events </p>
+    </div>
+    
+    <div class="item">
+        <h3>
+            on_enter
+            <span>(self)</span>
+        </h3>
+        <p>on scene enter, scene manager runs this</p>
+    </div>
+    
+    <div class="item">
+        <h3>
+            on_exit
+            <span>(self)</span>
+        </h3>
+        <p>on scene exit, scene manager runs this</p>
+    </div>
+    
+    </div>
+    
+    </section>
+    
+</main>
+
+<script>
+
+const search = document.getElementById("search");
+
+search.addEventListener("input", () => {
+    const query = search.value.toLowerCase();
+
+    document.querySelectorAll(".item").forEach(item => {
+        item.style.display =
+            item.innerText.toLowerCase().includes(query)
+            ? ""
+            : "none";
+    });
+
+    document.querySelectorAll(".module").forEach(module => {
+        const visibleItems = module.querySelectorAll(
+            ".item:not([style*='display: none'])"
+        );
+
+        module.style.display =
+            visibleItems.length > 0 || query === ""
+            ? ""
+            : "none";
+    });
+});
+
+</script>
+
+</body>
+</html>

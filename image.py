@@ -8,21 +8,23 @@ from .consts import debug
 
 
 class Texture:
-
+    """Creates a texture to be rendered"""
     def __init__(self, tex_data, size):
         self.data = tex_data
         self.width = size[0]
         self.height = size[1]
 
     def get_width(self):
+        """get width of the texture"""
         return self.width
 
     def get_height(self):
+        """get height of the texture"""
         return self.height
 
 
 def load_texture(path: str, scale=1, flip_h=False, flip_v=False) -> Texture:
-
+    """load texture from image"""
     img = pygame.transform.flip(pygame.image.load(path),flip_h,flip_v).convert_alpha()
     img_data = pygame.image.tostring(img, "RGBA", True)
 
@@ -61,7 +63,7 @@ def load_texture(path: str, scale=1, flip_h=False, flip_v=False) -> Texture:
 
 
 def load_texture_frames(path: str, scale=1, flip_h=False, flip_v=False) -> list[Texture]:
-
+    """load a list of textures from image, for animations"""
     frames = []
 
     if os.path.exists(path):

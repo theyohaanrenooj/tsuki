@@ -1,3 +1,5 @@
+"""a bunch of values"""
+
 # window
 win_size: tuple[int,int] = (1280,720)
 win_title: str = "Tsuki Window"
