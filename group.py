@@ -2,15 +2,13 @@ import pygame
 
 from tsuki.consts import win_size
 
-groups = {}
-
 class Group:
-    def __init__(self, name="main", y=0):
-        self.y = y
+    def __init__(self, name="tsuki",groups=None):
         self.entities = []
         self.disabled = False
 
-        groups[name] = self
+        if groups is not None:
+            groups[name] = self
 
     def add_entity(self, entity):
         self.entities.append(entity)
@@ -18,13 +16,12 @@ class Group:
     def remove_entity(self, entity):
         self.entities.remove(entity)
 
-    def draw(self, renderer, camera):
-
+    def update(self, renderer, camera):
+        # check if group disabled
         if self.disabled:
             return
 
-        renderer.begin()
-
+        # y sorting
         sorted_entities = sorted(
             self.entities,
             key=lambda entity: entity.pos[1],
@@ -39,8 +36,20 @@ class Group:
             plane = pygame.Rect(0,0,win_size[0],win_size[1])
             scroll = (0, 0)
 
+        # checking for dead entities through rendering iteration
+        dead_entities = []
+
+        # renderer beginning
+        renderer.begin()
+        sorted_entities = self.entities
         for entity in sorted_entities:
 
+            # checking if entity is dead
+            if not entity.alive:
+                dead_entities.append(entity)
+                continue
+
+            # checking if entity is hidden to not render
             if entity.hidden:
                 continue
 
@@ -61,6 +70,10 @@ class Group:
 
         renderer.end()
 
+        # kicking off dead entities
+        for entity in dead_entities:
+            self.remove_entity(entity)
+
     def disable(self):
         self.disabled = True
 
@@ -69,7 +82,3 @@ class Group:
 
     def get_entities(self):
         return self.entities
-
-
-# Default group
-Group()

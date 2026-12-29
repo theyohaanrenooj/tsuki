@@ -1,13 +1,12 @@
 import pygame
 
 from .image import load_texture
-from .group import groups
-
 
 class Entity:
-    def __init__(self, name="tsuki", img=None, pos=(0, 0), group="main"):
+    def __init__(self, name="tsuki", img=None, pos=(0, 0), group=None):
         self.name = name
         self.group = group
+        self.alive = True
 
         # image
         if img:
@@ -23,13 +22,10 @@ class Entity:
         # rendering parameters
         self.hidden = False
 
-        # creating entity
-        try:
-            groups[group].add_entity(self)
-        except KeyError:
-            print(f"Group '{group}' doesn't exist")
-            print(f"Didnt create entity: {name}")
-            del self
+        if group:
+            group.add_entity(self)
+        else:
+            print("Group not found")
 
     def get_pos(self):
         return self.pos
@@ -49,7 +45,6 @@ class Entity:
     def collide(self, entity):
         return self.get_rect().colliderect(entity.get_rect())
 
-
     def hide(self):
         self.hidden = True
 
@@ -57,5 +52,4 @@ class Entity:
         self.hidden = False
 
     def kill(self):
-        groups[self.group].remove_entity(self)
-        del self
+        self.alive = False

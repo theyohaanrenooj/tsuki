@@ -1,3 +1,4 @@
+
 import os
 import sys
 import numpy as np
@@ -10,6 +11,7 @@ from pygame.locals import *
 
 # Import modules in dependency order
 from .consts import *
+from .scene import *
 from .animator import *
 from .camera import *
 from .image import *
@@ -17,33 +19,26 @@ from .group import *
 from .entity import *
 from .renderer import BatchRenderer
 
-# default camera
-camera = Camera()
+# Default scene manager
+scene_manager = SceneManager()
+
 
 class Tsuki:
-
-    def __init__(self):
-
+    def __init__(self, start_scene=None):
         self.pygame_init()
         self.gl_init()
 
-        # Create renderer after OpenGL context exists
         self.renderer = BatchRenderer(
             width=win_size[0],
             height=win_size[1]
         )
 
-        # Import game only after renderer and GL context exist
-        import importlib
-        self.game = importlib.import_module("game")
-
-        self.update_func = getattr(self.game, "update", None)
-        self.events_func = getattr(self.game, "events", None)
+        if start_scene is not None:
+            scene_manager.change_scene(start_scene())
 
         self.loop()
 
     def pygame_init(self):
-
         pygame.init()
 
         pygame.display.gl_set_attribute(
@@ -66,43 +61,31 @@ class Tsuki:
         self.cl = pygame.time.Clock()
 
     def gl_init(self):
-
         glViewport(0, 0, win_size[0], win_size[1])
         glEnable(GL_BLEND)
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA)
         glClearColor(0.08, 0.08, 0.10, 1.0)
 
     def loop(self):
-
-        # sorting groups before runtime
-        sorted_groups = sorted(
-            groups.items(),
-            key=lambda item: item[1].y
-        )
-
         while True:
-
-            # dt calculation
             dt = self.cl.tick(frame_rate) / 1000.0
-            #print(f"FPS: {self.cl.get_fps():.1f}")
-
             glClear(GL_COLOR_BUFFER_BIT)
 
-            # events
             for event in pygame.event.get():
-                if self.events_func:
-                    self.events_func(event)
+                if scene_manager.current_scene:
+                    scene_manager.current_scene.events(event)
 
                 if event.type == QUIT:
                     pygame.quit()
                     sys.exit()
 
-            # updating
-            if self.update_func:
-                self.update_func(dt)
+            if scene_manager.current_scene:
+                scene_manager.current_scene.update(dt)
 
-            # rendering
-            for name, group in sorted_groups:
-                group.draw(renderer=self.renderer, camera=camera)
+                for name, group in scene_manager.current_scene.groups.items():
+                    group.update(
+                        renderer=self.renderer,
+                        camera=scene_manager.current_scene.camera
+                    )
 
             pygame.display.flip()
