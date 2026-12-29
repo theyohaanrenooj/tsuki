@@ -25,7 +25,13 @@ scene_manager = SceneManager()
 
 class Tsuki:
     """Main engine class"""
-    def __init__(self, start_scene=None):
+    def __init__(self, start_scene=None,screen_width=None,screen_height=None,title=None):
+        if screen_width and screen_height:
+            win_size[0] = screen_width
+            win_size[1] = screen_height
+
+        if title:
+            win_title = title
 
         self.pygame_init()
         self.gl_init()
