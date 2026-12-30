@@ -95,6 +95,7 @@ class Tsuki:
 
                 for group in scene_manager.current_scene.groups.values():
                     group.update(
+                        dt,
                         renderer=self.renderer,
                         camera=scene_manager.current_scene.camera
                     )

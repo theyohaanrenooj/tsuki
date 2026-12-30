@@ -13,7 +13,9 @@ class Group:
         self.surrounding_chunks = surrounding_chunks
         self.chunk_size = chunk_size
         self.chunks = {}
+
         self.loaded_chunk_entities = []
+        self.persistent_entities = []
 
         if chunk:
             self.chunk = chunk
@@ -28,13 +30,17 @@ class Group:
         """add an entity to the group"""
         if self.chunk: # adding entity to chunk if chunk exis else make
             chunk_pos = (math.floor(entity.pos[0]/self.chunk_size),math.floor(entity.pos[1]/self.chunk_size))
-            if self.chunks.get(chunk_pos):
+            if chunk_pos in self.chunks:
                 self.chunks[chunk_pos].append(entity)
             else:
                 self.chunks[chunk_pos] = [entity]
             entity.chunk_pos = chunk_pos
+
         else:
             self.entities.append(entity)
+
+        if entity.update_mode == "always":
+            self.persistent_entities.append(entity)
 
     def remove_entity(self, entity):
         """remove an entity from the group"""
@@ -48,9 +54,11 @@ class Group:
 
                 entity.chunk_pos = None
 
-
         else: # normal remove
             self.entities.remove(entity)
+
+        if entity in self.persistent_entities:
+            self.persistent_entities.remove(entity)
 
     def update_entity_chunk(self,entity):
         """ updates the chunk position of an entity"""
@@ -65,17 +73,28 @@ class Group:
             if not old_chunk:
                 del self.chunks[entity.chunk_pos]
 
-        if self.chunks.get(new_chunk_pos):
+        if new_chunk_pos in self.chunks:
             self.chunks[new_chunk_pos].append(entity)
         else:
             self.chunks[new_chunk_pos] = [entity]
         entity.chunk_pos = new_chunk_pos
 
-    def update(self, renderer, camera):
+    def update(self,dt, renderer, camera):
         """update and render the entities in the group, checks camera culling, entity death"""
         # check if group disabled
         if self.disabled:
             return
+
+        # persistent entity update and killing
+        dead_pers_en = []
+        for entity in self.persistent_entities:
+            if entity.alive:
+                entity.update(dt)
+            else:
+                dead_pers_en.append(entity)
+
+        for entity in dead_pers_en:
+            self.remove_entity(entity)
 
         # camera
         if camera:
@@ -116,14 +135,17 @@ class Group:
         # checking for dead entities through rendering iteration
         dead_entities = []
 
-        # renderer beginning
+        # entity rendering and update loop
         renderer.begin()
         for entity in sorted_entities:
-
             # checking if entity is dead
             if not entity.alive:
                 dead_entities.append(entity)
                 continue
+
+            # updating
+            if entity.update_mode == "loaded":
+                entity.update(dt)
 
             # checking if entity is hidden to not render
             if entity.hidden:

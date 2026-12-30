@@ -8,6 +8,7 @@ class Entity:
         self.name = name
         self.group = group
         self.alive = True
+        self.update_mode = "loaded"
 
         # image
         if img:
@@ -28,6 +29,9 @@ class Entity:
             group.add_entity(self)
         else:
             print("Group not found")
+
+    def update(self,dt):
+        """entity updates"""
 
     @property
     def pos(self):
