@@ -99,4 +99,5 @@ class Tsuki:
                         camera=scene_manager.current_scene.camera
                     )
 
+
             pygame.display.flip()

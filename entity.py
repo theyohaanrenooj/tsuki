@@ -16,7 +16,8 @@ class Entity:
             self.img = load_texture("tsuki/no.png", scale=1)
 
         # dimensions and coords
-        self.pos = list(pos)
+        self._pos = list(pos)
+        self.chunk_pos = None
         self.width = self.img.width
         self.height = self.img.height
 
@@ -28,9 +29,17 @@ class Entity:
         else:
             print("Group not found")
 
-    def get_pos(self):
+    @property
+    def pos(self):
         """get entity position"""
-        return self.pos
+        return self._pos
+
+    def set_pos(self,x,y):
+        """set position of player"""
+        self._pos = [x,y]
+
+        if self.group and self.group.chunk:
+            self.group.update_entity_chunk(self)
 
     def get_rect(self):
         """get entity collider"""
@@ -43,11 +52,15 @@ class Entity:
 
     def update_dimensions(self):
         """updates the dimensions of the entity, make it chonky heheheh"""
-        self.width = self.img.width
-        self.height = self.img.height
+        if self.alive:
+            self.width = self.img.width
+            self.height = self.img.height
 
     def collide(self, entity):
         """checks basic AABB collision between two entities"""
+        if not self.alive or not entity.alive:
+            return False
+
         return self.get_rect().colliderect(entity.get_rect())
 
     def hide(self):
