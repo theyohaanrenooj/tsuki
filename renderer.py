@@ -185,12 +185,14 @@ class BatchRenderer:
         width *= render_scale
         height *= render_scale
 
-        # Bottom-left, bottom-right, top-right, top-left
+        u0, u1 = texture.u
+        v0, v1 = texture.v
+
         self.vertices.extend([
-            x,          y,          0.0, 0.0, alpha,
-            x + width,  y,          1.0, 0.0, alpha,
-            x + width,  y + height, 1.0, 1.0, alpha,
-            x,          y + height, 0.0, 1.0, alpha
+            x,          y,          u0, v0, alpha,
+            x + width,  y,          u1, v0, alpha,
+            x + width,  y + height, u1, v1, alpha,
+            x,          y + height, u0, v1, alpha
         ])
 
         # Flush if the batch is full.
