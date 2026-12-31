@@ -18,6 +18,7 @@ from .image import *
 from .group import *
 from .entity import *
 from .renderer import BatchRenderer
+from .font import *
 
 # Default scene manager
 scene_manager = SceneManager()
@@ -40,6 +41,9 @@ class Tsuki:
             width=win_size[0],
             height=win_size[1]
         )
+
+        self.debug_font = Font(None, 18)
+        self.debug_enabled = False
 
         if start_scene is not None:
             scene_manager.change_scene(start_scene())
@@ -82,6 +86,9 @@ class Tsuki:
             dt = self.cl.tick(frame_rate) / 1000.0
             glClear(GL_COLOR_BUFFER_BIT)
 
+            # stat reset for debugging
+            self.renderer.reset_stats()
+
             for event in pygame.event.get():
                 if scene_manager.current_scene:
                     scene_manager.current_scene.events(event)
@@ -89,6 +96,9 @@ class Tsuki:
                 if event.type == QUIT:
                     pygame.quit()
                     sys.exit()
+
+                if event.type == KEYDOWN and event.key == K_F3:
+                    self.debug_enabled = not self.debug_enabled
 
             if scene_manager.current_scene:
                 scene_manager.current_scene.update(dt)
@@ -100,5 +110,59 @@ class Tsuki:
                         camera=scene_manager.current_scene.camera
                     )
 
+                scene_manager.current_scene.draw(self.renderer)
+                self.draw_debug(dt)
 
             pygame.display.flip()
+
+    def get_debug_text(self, dt):
+        scene = scene_manager.current_scene
+
+        if not scene:
+            return "No active scene"
+
+        lines = []
+
+        lines.append("========== TSUKI DEBUG ==========")
+        lines.append(f"FPS: {self.cl.get_fps():.1f}")
+        lines.append(f"Frame: {dt * 1000:.2f} ms")
+
+        lines.append("")
+        lines.append("[Renderer]")
+
+        for key, value in self.renderer.stats.items():
+            lines.append(f"{key.replace('_', ' ').title()}: {value}")
+
+        lines.append("")
+        lines.append("[Groups]")
+
+        for name, group in scene.groups.items():
+            lines.append(f"{name}")
+
+            for key, value in group.stats.items():
+                lines.append(f"  {key.replace('_', ' ').title()}: {value}")
+
+        return "\n".join(lines)
+
+    def draw_debug(self, dt):
+        if not self.debug_enabled:
+            return
+
+        debug_text = self.get_debug_text(dt)
+
+        renderer_stats = self.renderer.stats.copy()
+
+        try:
+            self.renderer.begin()
+            self.debug_font.draw(
+                debug_text,
+                10,
+                win_size[1] - 25,
+                self.renderer,
+                color=(100, 255, 120),
+                scale=0.5,
+                line_spacing=1.1
+            )
+            self.renderer.end()
+        finally:
+            self.renderer.stats = renderer_stats

@@ -34,11 +34,12 @@ in float Alpha;
 out vec4 FragColor;
 
 uniform sampler2D spriteTexture;
+uniform vec3 tintColor;
 
 void main()
 {
     vec4 texColor = texture(spriteTexture, TexCoord);
-    FragColor = vec4(texColor.rgb, texColor.a * Alpha);
+    FragColor = vec4(texColor.rgb * tintColor, texColor.a * Alpha);
 }
 """
 
@@ -97,6 +98,9 @@ class BatchRenderer:
 
         self.projection_loc = glGetUniformLocation(
             self.shader, "projection"
+        )
+        self.tint_loc = glGetUniformLocation(
+            self.shader, "tintColor"
         )
         self.texture_loc = glGetUniformLocation(
             self.shader, "spriteTexture"
@@ -159,22 +163,41 @@ class BatchRenderer:
 
         glBindVertexArray(0)
 
+        # debugging tools
+        self.stats = {
+            "draw_calls": 0,
+            "rendered_sprites": 0,
+            "texture_switches": 0,
+            "color_switches": 0
+        }
+
     def begin(self):
         """ starts the renderer """
         self.vertices = []
         self.current_texture = None
+        self.current_color = None
 
-    def submit(self, texture, x, y, width, height, scroll=(0, 0), alpha=1.0):
+    def submit(self, texture, x, y, width, height, scroll=(0, 0), alpha=1.0, color=(1,1,1)):
         """ submit a texture for rendering"""
 
         # Flush when the texture changes, preserving sprite order.
-        if (
-            self.current_texture is not None
-            and self.current_texture != texture.data
-        ):
-            self.flush()
+        if self.vertices:
+            if self.current_texture != texture.data: # debug metrics
+                self.stats["texture_switches"] += 1
+
+            if self.current_color != color: # debug metrics
+                self.stats["color_switches"] += 1
+
+            if (
+                self.current_texture != texture.data
+                or self.current_color != color
+            ):
+                self.flush()
 
         self.current_texture = texture.data
+        self.current_color = color
+
+
 
         x -= scroll[0]
         y -= scroll[1]
@@ -218,6 +241,9 @@ class BatchRenderer:
 
         glUniform1i(self.texture_loc, 0)
 
+        color = self.current_color or (1.0, 1.0, 1.0)
+        glUniform3f(self.tint_loc, *color)
+
         glActiveTexture(GL_TEXTURE0)
         glBindTexture(GL_TEXTURE_2D, self.current_texture)
 
@@ -232,6 +258,10 @@ class BatchRenderer:
         )
 
         sprite_count = len(self.vertices) // 20
+
+        # debug stats
+        self.stats["draw_calls"] += 1
+        self.stats["rendered_sprites"] += sprite_count
 
         glDrawElements(
             GL_TRIANGLES,
@@ -248,3 +278,8 @@ class BatchRenderer:
     def end(self):
         """ stop the renderer"""
         self.flush()
+
+    def reset_stats(self):
+        """Reset statistics at the beginning of each frame."""
+        for key in self.stats:
+            self.stats[key] = 0

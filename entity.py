@@ -4,7 +4,7 @@ from .image import load_texture
 
 class Entity:
     """Entity class for everything in game"""
-    def __init__(self, name="tsuki", img=None, pos=(0, 0), group=None):
+    def __init__(self, name="tsuki", img=None, color=(255,255,255) , pos=(0, 0), group=None):
         self.name = name
         self.group = group
         self.alive = True
@@ -24,11 +24,13 @@ class Entity:
 
         # rendering parameters
         self.hidden = False
+        self.color = color
 
         if group:
             group.add_entity(self)
         else:
             print("Group not found")
+
 
     def update(self,dt):
         """entity updates"""

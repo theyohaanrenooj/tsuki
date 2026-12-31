@@ -26,6 +26,17 @@ class Group:
         if groups is not None:
             groups[name] = self
 
+        # debug stuff
+        self.stats = {
+            "total_entities": 0,
+            "updated_entities": 0,
+            "rendered_entities": 0,
+            "hidden_entities": 0,
+            "culled_entities": 0,
+            "dead_entities": 0
+        }
+
+
     def add_entity(self, entity):
         """add an entity to the group"""
         if self.chunk: # adding entity to chunk if chunk exis else make
@@ -85,13 +96,19 @@ class Group:
         if self.disabled:
             return
 
+        # debugging tools
+        self.reset_stats()
+        self.stats["total_entities"] = len(self.get_entities())
+
         # persistent entity update and killing
         dead_pers_en = []
         for entity in self.persistent_entities:
             if entity.alive:
                 entity.update(dt)
+                self.stats["updated_entities"] += 1
             else:
                 dead_pers_en.append(entity)
+                self.stats["dead_entities"] += 1
 
         for entity in dead_pers_en:
             self.remove_entity(entity)
@@ -141,20 +158,26 @@ class Group:
             # checking if entity is dead
             if not entity.alive:
                 dead_entities.append(entity)
+                self.stats["dead_entities"] += 1
                 continue
 
             # updating
             if entity.update_mode == "loaded":
                 entity.update(dt)
+                self.stats["updated_entities"] += 1
 
             # checking if entity is hidden to not render
             if entity.hidden:
+                self.stats["hidden_entities"] += 1
                 continue
 
             # camera culling
             en_rect = pygame.Rect(entity.pos[0],entity.pos[1],entity.width,entity.height)
             if not plane.colliderect(en_rect):
+                self.stats["culled_entities"] += 1
                 continue
+
+            self.stats["rendered_entities"] += 1
 
             renderer.submit(
                 texture=entity.img,
@@ -163,7 +186,8 @@ class Group:
                 width=entity.width,
                 height=entity.height,
                 scroll=scroll,
-                alpha=1.0
+                alpha=1.0,
+                color=tuple(component / 255 for component in entity.color)
             )
 
         renderer.end()
@@ -190,3 +214,8 @@ class Group:
             ]
 
         return self.entities
+
+    def reset_stats(self):
+        """for debugging purposes"""
+        for key in self.stats:
+            self.stats[key] = 0

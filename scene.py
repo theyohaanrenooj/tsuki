@@ -21,6 +21,10 @@ class Scene:
         """ update """
         pass
 
+    def draw(self, renderer):
+        """ drawing scene level content after entity groups"""
+        pass
+
     def events(self,event):
         """ events """
         pass
