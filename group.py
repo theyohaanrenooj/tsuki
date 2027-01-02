@@ -13,16 +13,19 @@ class Group:
         self.surrounding_chunks = surrounding_chunks
         self.chunk_size = chunk_size
         self.chunks = {}
-
         self.loaded_chunk_entities = []
         self.persistent_entities = []
 
         if chunk:
             self.chunk = chunk
         else:
+            # non chunk group entities
             self.entities = []
+
+        # group settings
         self.disabled = False
 
+        # adding group to list of groups in scene
         if groups is not None:
             groups[name] = self
 
@@ -41,13 +44,14 @@ class Group:
         """add an entity to the group"""
         if self.chunk: # adding entity to chunk if chunk exis else make
             chunk_pos = (math.floor(entity.pos[0]/self.chunk_size),math.floor(entity.pos[1]/self.chunk_size))
+
             if chunk_pos in self.chunks:
                 self.chunks[chunk_pos].append(entity)
             else:
                 self.chunks[chunk_pos] = [entity]
-            entity.chunk_pos = chunk_pos
 
-        else:
+            entity.chunk_pos = chunk_pos
+        else: # if not chunked group add entities to def group
             self.entities.append(entity)
 
         if entity.update_mode == "always":
@@ -55,7 +59,7 @@ class Group:
 
     def remove_entity(self, entity):
         """remove an entity from the group"""
-        if self.chunk: # removingentity from chunk if chunk exis
+        if self.chunk: # removing entity from chunk if chunk exis
             if self.chunks.get(entity.chunk_pos):
                 chunk = self.chunks[entity.chunk_pos]
                 chunk.remove(entity)
@@ -73,6 +77,7 @@ class Group:
 
     def update_entity_chunk(self,entity):
         """ updates the chunk position of an entity"""
+
         new_chunk_pos = (math.floor(entity.pos[0]/self.chunk_size),math.floor(entity.pos[1]/self.chunk_size))
         if entity.chunk_pos == new_chunk_pos:
             return
@@ -113,7 +118,7 @@ class Group:
         for entity in dead_pers_en:
             self.remove_entity(entity)
 
-        # camera
+        # camera setup
         if camera:
             plane = camera.plane
             scroll = camera.scroll

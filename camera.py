@@ -1,4 +1,4 @@
-from .consts import win_size, debug
+from .consts import win_size
 import pygame
 
 class Camera:

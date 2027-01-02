@@ -19,20 +19,15 @@ class Scene:
 
     def update(self,dt):
         """ update """
-        pass
 
     def draw(self, renderer):
         """ drawing scene level content after entity groups"""
-        pass
 
     def events(self,event):
         """ events """
-        pass
 
     def on_enter(self):
         """ on scene enter, scene manager runs this"""
-        pass
 
     def on_exit(self):
         """ on scene exit, scene manager runs this"""
-        pass

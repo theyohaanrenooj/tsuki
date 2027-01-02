@@ -5,6 +5,8 @@ from .image import load_texture
 class Entity:
     """Entity class for everything in game"""
     def __init__(self, name="tsuki", img=None, color=(255,255,255) , pos=(0, 0), group=None):
+
+        # life and death
         self.name = name
         self.group = group
         self.alive = True
@@ -46,6 +48,12 @@ class Entity:
 
         if self.group and self.group.chunk:
             self.group.update_entity_chunk(self)
+
+    def move_by(self,x,y):
+        self._pos[0] += x
+        self._pos[1] += y
+
+        self.set_pos(self._pos[0],self._pos[1])
 
     def get_rect(self):
         """get entity collider"""

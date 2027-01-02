@@ -4,6 +4,7 @@ from .consts import render_scale
 from .image import _atlas_manager, Texture
 
 class Glyph:
+    """object type for text"""
     def __init__(self, texture, width, height, advance, bearing_x, bearing_y):
         self.texture = texture
         self.width = width
@@ -13,6 +14,7 @@ class Glyph:
         self.bearing_y = bearing_y
 
 class Font:
+    """Font object for font loading and text rendering"""
     def __init__(self, path, size):
         if not pygame.font.get_init():
             pygame.font.init()
@@ -26,23 +28,23 @@ class Font:
             return self.glyphs[char]
 
         metrics = self.font.metrics(char)[0]
-
         if metrics is None:
             return None
 
+        # pos val (just min_x)
         min_x, _max_x, _min_y, _max_y, advance = metrics
 
-        surface = self.font.render(char, False, (255, 255, 255))
-
-        print(
-            repr(char),
-            "metrics:", metrics,
-            "surface:", surface.get_size(),
-            "advance:", advance
+        # char surface to render
+        surface = self.font.render(
+            char,
+            False,
+            (255, 255, 255)
         )
 
+        # width and height of glyph
         width, height = surface.get_size()
 
+        # yes
         atlas_result = _atlas_manager.add(
             surface,
             width,
@@ -82,11 +84,13 @@ class Font:
         line_spacing=1.0,
         align="left"
     ):
+        # camera setup
         if camera:
             scroll = camera.scroll
         else:
             scroll = (0, 0)
 
+        # color of ze text
         tint = tuple(component / 255 for component in color)
 
         line_height = (
@@ -142,6 +146,7 @@ class Font:
                     * scale
                 )
 
+                # draw ze text
                 renderer.submit(
                     texture=glyph.texture,
                     x=draw_x,

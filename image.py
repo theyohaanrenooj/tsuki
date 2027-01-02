@@ -4,12 +4,9 @@ import os
 
 from OpenGL.GL import *
 
-from .consts import debug
-
-
 class Texture:
     """Creates a texture to be rendered"""
-    def __init__(self, tex_data, size, u=(0.0, 1.0), v=(0.0, 1.0)):
+    def __init__(self, tex_data, size, u=(0.0, 1.0), v=(0.0, 1.0)) -> None:
         self.data = tex_data
 
         self.width = size[0]
@@ -29,7 +26,7 @@ class Texture:
 class _AtlasPage:
     """A single texture atlas page."""
 
-    def __init__(self, size, padding=1):
+    def __init__(self, size, padding=1) -> None:
         self.size = size
         self.padding = padding
 
@@ -209,7 +206,6 @@ def load_texture(path: str, scale=1, flip_h=False, flip_v=False) -> Texture:
     ).convert_alpha()
 
     img_data = pygame.image.tostring(img, "RGBA", True)
-
     width, height = img.get_size()
 
     # Try adding the image to an atlas.
@@ -217,7 +213,6 @@ def load_texture(path: str, scale=1, flip_h=False, flip_v=False) -> Texture:
 
     if atlas_result is not None:
         texture_id, u, v = atlas_result
-
     else:
         # Oversized images get their own standalone OpenGL texture.
         texture_id = glGenTextures(1)
@@ -244,15 +239,13 @@ def load_texture(path: str, scale=1, flip_h=False, flip_v=False) -> Texture:
         u = (0.0, 1.0)
         v = (0.0, 1.0)
 
+    # creating the texture
     texture = Texture(
         texture_id,
         (width * scale, height * scale),
         u,
         v
     )
-
-    if debug:
-        print(f"Texture: '{path}' loaded successfully!")
 
     return texture
 

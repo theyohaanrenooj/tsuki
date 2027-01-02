@@ -23,7 +23,6 @@ from .font import *
 # Default scene manager
 scene_manager = SceneManager()
 
-
 class Tsuki:
     """Main engine class"""
     def __init__(self, start_scene=None,screen_width=None,screen_height=None,title=None):
@@ -34,6 +33,7 @@ class Tsuki:
         if title:
             win_title = title
 
+        # init core engines
         self.pygame_init()
         self.gl_init()
 
@@ -42,6 +42,7 @@ class Tsuki:
             height=win_size[1]
         )
 
+        # debug text
         self.debug_font = Font(None, 18)
         self.debug_enabled = False
 

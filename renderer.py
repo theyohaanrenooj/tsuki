@@ -1,48 +1,12 @@
-
 import numpy as np
 import ctypes
 
 from OpenGL.GL import *
+from .utils import read_file
 
 
-VERTEX_SHADER = """
-#version 330 core
-
-layout (location = 0) in vec2 aPos;
-layout (location = 1) in vec2 aTexCoord;
-layout (location = 2) in float aAlpha;
-
-out vec2 TexCoord;
-out float Alpha;
-
-uniform mat4 projection;
-
-void main()
-{
-    gl_Position = projection * vec4(aPos, 0.0, 1.0);
-    TexCoord = aTexCoord;
-    Alpha = aAlpha;
-}
-"""
-
-FRAGMENT_SHADER = """
-#version 330 core
-
-in vec2 TexCoord;
-in float Alpha;
-
-out vec4 FragColor;
-
-uniform sampler2D spriteTexture;
-uniform vec3 tintColor;
-
-void main()
-{
-    vec4 texColor = texture(spriteTexture, TexCoord);
-    FragColor = vec4(texColor.rgb * tintColor, texColor.a * Alpha);
-}
-"""
-
+VERTEX_SHADER = read_file("tsuki/shaders/shader.vs")
+FRAGMENT_SHADER = read_file("tsuki/shaders/shader.fs")
 
 def compile_shader(source, shader_type):
     """ignore this even im confused"""
@@ -171,7 +135,7 @@ class BatchRenderer:
             "color_switches": 0
         }
 
-    def begin(self):
+    def begin(self) -> None:
         """ starts the renderer """
         self.vertices = []
         self.current_texture = None
@@ -196,8 +160,6 @@ class BatchRenderer:
 
         self.current_texture = texture.data
         self.current_color = color
-
-
 
         x -= scroll[0]
         y -= scroll[1]
